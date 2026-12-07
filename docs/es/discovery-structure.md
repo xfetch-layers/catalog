@@ -5,19 +5,19 @@
 Este repositorio es el punto central de descubrimiento y enrutamiento de capas
 de xfetch. Responde una pregunta:
 
-> Dado un nombre de capa, ¿en qué repositorio de categoría debe buscar
+> Dado un nombre de capa, ¿en qué repositorio de capa debe buscar
 > `xfetch layer install`?
 
-No contiene implementaciones de capas, manifiestos de capas ni artefactos de
-release. Eso vive en los repositorios de categoría.
+No contiene implementaciones ni manifiestos. Eso vive en los repositorios de
+capa.
 
 ```text
 github.com/xfetch-layers/
 ├── catalog/        este repositorio: rutas ordenadas
 ├── docs/           documentación de usuario y autor
-├── dev/            repo de categoría: capas + su propio index.json
-├── cybersec/       repo de categoría: capas + su propio index.json
-├── sysops/         repo de categoría: capas + su propio index.json
+├── dev/            repo de capa: bundle `dev` + index.json
+├── Security/       repo de capa: bundle de seguridad + index.json
+├── sysops/         futuro repo de capa
 └── .github/        perfil de org y ficheros de comunidad
 ```
 
@@ -25,13 +25,17 @@ github.com/xfetch-layers/
 
 | Nivel | Repositorio | Responsabilidad |
 | --- | --- | --- |
-| Enrutamiento | `xfetch-layers/catalog` | Rutas de categoría ordenadas; `dev` primero |
-| Catálogo de categoría | `xfetch-layers/dev`, `xfetch-layers/cybersec`, ... | Lista de capas de esa categoría |
-| Source de capa | `xfetch-layers/<category>/layers/<name>` | `Cargo.toml` o `xfetch-layer.json`, tests, README |
+| Enrutamiento | `xfetch-layers/catalog` | Rutas ordenadas; `dev` primero |
+| Catálogo de capa | `xfetch-layers/dev`, `xfetch-layers/Security`, ... | Una entrada para la capa del repo |
+| Source de capa | raíz del repo o `layers/<name>` | Manifiesto, crate, features, tests, README |
 
-El core lee el catálogo de enrutamiento, después el índice de categoría y
-después instala el source de la capa que coincide. Cada capa es dueña de su
-manifiesto y de su propio `xfetch <layer> --help`.
+Un repositorio de capa es normalmente **una capa**: un bundle instalable con
+varias features. `dev` es una capa con features `git`, `project`, `tools` y
+`review`. No es un catálogo de capas independientes de desarrollo.
+
+El core lee el catálogo de enrutamiento, después el índice de la capa y después
+instala el source. Cada capa es dueña de su manifiesto y de su
+`xfetch <layer> --help`.
 
 ## Catálogo central de enrutamiento
 
@@ -46,9 +50,16 @@ manifiesto y de su propio `xfetch <layer> --help`.
     {
       "category": "dev",
       "priority": 0,
-      "description": "Capas de flujo de desarrollo",
+      "description": "Developer workflow toolkit",
       "repo": "https://github.com/xfetch-layers/dev.git",
       "index": "https://raw.githubusercontent.com/xfetch-layers/dev/main/index.json"
+    },
+    {
+      "category": "security",
+      "priority": 10,
+      "description": "Security, audit and verification layers",
+      "repo": "https://github.com/xfetch-layers/Security.git",
+      "index": "https://raw.githubusercontent.com/xfetch-layers/Security/main/index.json"
     }
   ],
   "entries": []
@@ -62,37 +73,36 @@ manifiesto y de su propio `xfetch <layer> --help`.
 | `schema_version` | Sí | Debe ser `1` |
 | `catalog_version` | Sí | Tren de release de este catálogo |
 | `default_category` | Sí | Normalmente `dev`; debe coincidir con la primera ruta |
-| `routes` | Sí | Rutas de categoría ordenadas |
-| `entries` | No | Reservado para overrides explícitos; normalmente vacío |
+| `routes` | Sí | Rutas ordenadas |
+| `entries` | No | Reservado para overrides; normalmente vacío |
 
 ### Campos de ruta
 
 | Campo | Obligatorio | Significado |
 | --- | --- | --- |
-| `category` | Sí | Nombre estable de categoría, kebab-case minúsculas |
+| `category` | Sí | Nombre de ruta, normalmente capa y repo |
 | `priority` | No | Valores menores se buscan primero; manda el orden del array |
-| `description` | No | Descripción humana de la categoría |
+| `description` | No | Descripción humana |
 | `repo` | Sí | Repositorio git usado para instalar |
-| `index` | Sí | URL raw del `index.json` de esa categoría |
+| `index` | Sí | URL raw del `index.json` del repo de capa |
 
 ### Reglas
 
 - `dev` debe ser la primera ruta.
-- Los nombres de categoría deben ser únicos.
+- Los nombres de ruta deben ser únicos.
 - Las prioridades deben ser no decrecientes en el orden del array si existen.
 - Toda ruta debe tener `repo` e `index`.
-- `entries` normalmente está vacío; el enrutamiento es dinámico mediante los
-  índices de categoría.
+- `entries` normalmente está vacío; el enrutamiento es dinámico.
 
 ### Por qué `dev` va primero
 
-`dev` es la ruta por defecto y la primera. Si un nombre de capa existe en más de
-una categoría (algo que no debería pasar), gana la primera ruta. Además, cuando
-el catálogo no tiene una entrada explícita, el core cae al repositorio `dev`.
+`dev` es la ruta por defecto y la primera. También es el repo de fallback cuando
+ninguna ruta coincide.
 
-## Índice de categoría
+## Índice de capa
 
-Cada repositorio de categoría publica `index.json` en su raíz.
+Cada repositorio de capa publica `index.json` en su raíz. Normalmente tiene una
+entrada.
 
 ```json
 {
@@ -100,13 +110,13 @@ Cada repositorio de categoría publica `index.json` en su raíz.
   "catalog_version": "0.1.0",
   "entries": [
     {
-      "name": "git-context",
-      "description": "Inyecta contexto de repositorio git en xfetch",
+      "name": "dev",
+      "description": "Developer workflow toolkit for xfetch",
       "version": "0.1.0",
       "kind": "layer",
       "runtime": "native",
-      "path": "layers/git-context",
-      "install": "git-context",
+      "path": ".",
+      "install": "dev",
       "sdk_version": "0.3.3",
       "min_xfetch_version": "1.0.5"
     }
@@ -114,53 +124,50 @@ Cada repositorio de categoría publica `index.json` en su raíz.
 }
 ```
 
-El índice de categoría puede omitir `repo`; el core lo rellena desde la ruta. Si
-`repo` está presente, debe coincidir con el repo de la ruta. `category` también
-puede omitirse; el core lo rellena desde la ruta.
+El índice puede omitir `repo`; el core lo rellena desde la ruta. Si `repo` está
+presente, debe coincidir con el repo de la ruta. `category` también puede
+omitirse; el core lo rellena desde la ruta.
 
 ### Campos de entrada
 
 | Campo | Obligatorio | Significado |
 | --- | --- | --- |
 | `name` | Sí | Nombre global del comando de capa |
-| `description` | Sí | Descripción corta para el usuario |
-| `version` | Sí | Versión del paquete de la capa |
+| `description` | Sí | Descripción corta |
+| `version` | Sí | Versión del paquete |
 | `kind` | Sí | Debe ser `"layer"` |
 | `runtime` | Sí | `native` o `wasm` |
-| `path` | Sí | Directorio de source dentro del repo de categoría |
+| `path` | Sí | Directorio de source; `.` para la raíz |
 | `install` | Sí | Nombre de instalación, normalmente igual a `name` |
 | `repo` | No | Override de repositorio; debe coincidir con la ruta |
 | `ref` | No | Tag, branch o commit |
 | `sdk_version` | No | Versión de `xfetch-layer-api` usada |
 | `min_xfetch_version` | No | Versión mínima del core |
-| `category` | No | Override de categoría; debe coincidir con la ruta |
+| `category` | No | Override de ruta; debe coincidir |
 
 ## Source de capa
 
-Cada capa mantiene su implementación y su manifiesto.
-
-Nativa:
+El modelo por defecto es una capa por repositorio.
 
 ```text
-dev/layers/git-context/
+dev/
 ├── Cargo.toml
-├── README.md
-└── src/main.rs
-```
-
-Wasm:
-
-```text
-dev/layers/git-context/
-├── Cargo.toml
-├── README.md
-├── src/main.rs
 ├── xfetch-layer.json
-└── dist/xfetch-layer-git-context.wasm
+├── index.json
+├── README.md
+├── docs/
+└── src/
+    ├── main.rs
+    └── features/
+        ├── git.rs
+        ├── project.rs
+        ├── tools.rs
+        └── review.rs
 ```
 
-El manifiesto es la fuente de verdad de capacidades y límites. El catálogo solo
-anuncia la capa.
+La raíz es el source de la capa cuando `xfetch-layer.json` declara el nombre
+solicitado. Un repositorio también puede tener varios sources bajo
+`layers/<name>`; el core comprueba la raíz y esos layouts.
 
 ## Resolución de install
 
@@ -170,77 +177,74 @@ anuncia la capa.
    - URL por defecto:
      `https://raw.githubusercontent.com/xfetch-layers/catalog/main/index.json`
    - Override con `XFETCH_LAYER_INDEX` (URL o ruta local).
-2. Si se pasa `--repo`, se salta el enrutamiento y se instala desde ese repo.
-3. Si `<nombre>` es una ruta local, fichero o URL, se salta el enrutamiento.
+2. Si se pasa `--repo`, se salta el enrutamiento.
+3. Si `<nombre>` es ruta local, fichero o URL, se salta el enrutamiento.
 4. Si no, recorre `routes` en orden, `dev` primero:
    1. descarga el `index` de la ruta;
    2. busca una entrada cuyo `name` o `install` coincida;
    3. rellena `repo` y `category` desde la ruta si faltan;
    4. instala desde el repositorio y source resueltos.
-5. Si ninguna ruta coincide, cae al repo por defecto de capas, actualmente
+5. Si ninguna ruta coincide, cae al repo por defecto,
    `https://github.com/xfetch-layers/dev.git`.
 6. Si el repo de fallback no contiene la capa, reporta el fallo.
 
 `--all`, `search`, `available` y `update` agregan entradas de todas las rutas en
-orden. Una ruta cuyo índice no se pueda descargar se reporta y se omite, para
-que una categoría no disponible no oculte el resto.
+orden. Una ruta cuyo índice no se pueda descargar se reporta y se omite.
 
 ## Fallbacks y errores
 
 | Situación | Comportamiento |
 | --- | --- |
 | Catálogo central no disponible | Install cae al repo por defecto con warning |
-| Un índice de categoría no disponible | Esa ruta se omite con warning |
+| Un índice de capa no disponible | Esa ruta se omite con warning |
 | Nombre encontrado en una ruta | Instala desde esa ruta |
-| Nombre no encontrado en ninguna ruta | Prueba el repo por defecto `dev` |
-| Nombres duplicados entre rutas | Error de validación en este catálogo |
-| `--offline` | La resolución de catálogo por red se rechaza antes de instalar |
+| Nombre no encontrado | Prueba el repo por defecto `dev` |
+| Nombres duplicados entre rutas | Error de validación |
+| `--offline` | La resolución por red se rechaza antes de instalar |
 
 ## Reglas de nombres
 
-- Los nombres de comando de capa son globales.
-- Kebab-case en minúsculas: `git-context`, `sec-audit`, `ops-disk`.
+- Los nombres de comando son globales.
+- Kebab-case en minúsculas: `dev`, `security`, `sysops`.
 - El nombre instalado es `xfetch-layer-<name>`.
 - Evita comandos built-in de xfetch:
   `plugin`, `extension`, `command`, `layer`, `run`, `theme`, `logo`, `effects`,
   `addon`, `wasm`, `update`, `doctor`, `modules`, `config`, `completions`,
   `man`, `schema`, `paths`, `env`, `build-info`, `self-uninstall`.
-- Prefiere prefijos de categoría cuando pueda haber colisión:
-  `dev-git`, `sec-scan`, `ops-disk`.
-- Un nombre debe ser único en todas las categorías.
+- Un nombre debe ser único en todas las rutas.
 
-## Añadir una categoría
+## Añadir un repositorio de capa
 
-1. Crear `github.com/xfetch-layers/<category>`.
-2. Añadir un `index.json` de categoría.
-3. Añadir la ruta a este repositorio:
+1. Crear `github.com/xfetch-layers/<name>`.
+2. Añadir `xfetch-layer.json` en la raíz.
+3. Añadir un `index.json` con una entrada, `path: "."`.
+4. Añadir la ruta a este repositorio:
 
 ```json
 {
-  "category": "cybersec",
-  "priority": 10,
-  "description": "Capas de seguridad y auditoría",
-  "repo": "https://github.com/xfetch-layers/cybersec.git",
-  "index": "https://raw.githubusercontent.com/xfetch-layers/cybersec/main/index.json"
+  "category": "sysops",
+  "priority": 20,
+  "description": "Operations toolkit",
+  "repo": "https://github.com/xfetch-layers/sysops.git",
+  "index": "https://raw.githubusercontent.com/xfetch-layers/sysops/main/index.json"
 }
 ```
 
-4. Mantener `dev` en el índice 0.
-5. Ejecutar:
+5. Mantener `dev` en el índice 0.
+6. Ejecutar:
 
 ```bash
 python3 scripts/validate.py
 ```
 
-## Añadir una capa
+## Añadir una feature a una capa
 
-1. Añadir `layers/<name>` al repo de categoría.
-2. Compilar el binario nativo o el artefacto wasm.
-3. Añadir la entrada al `index.json` de la categoría.
-4. Ejecutar el validador de la categoría.
-5. Ejecutar el validador de este repositorio para comprobar colisiones.
+1. Añadir el módulo de feature bajo `src/features/`.
+2. Registrarlo en el dispatcher y el help.
+3. Añadir tests y documentación.
+4. Publicar la misma capa con nueva versión.
 
-No hace falta una entrada central cuando el enrutamiento es dinámico.
+No añadas una ruta central ni una entrada de capa nueva por una feature.
 
 ## Validación
 
@@ -250,12 +254,12 @@ No hace falta una entrada central cuando el enrutamiento es dinámico.
 - `catalog_version` presente;
 - `routes` es un array no vacío;
 - `dev` es la primera ruta;
-- nombres de categoría únicos;
+- nombres de ruta únicos;
 - toda ruta tiene `repo` e `index`;
 - prioridades no decrecientes;
 - `default_category` coincide con la primera ruta;
 - las entradas tienen `kind: "layer"`;
-- nombres de capa seguros, únicos y no built-in;
+- nombres seguros, únicos y no built-in;
 - `runtime` es `native` o `wasm`;
 - entradas con categoría coinciden con una ruta;
 - entradas con repo coinciden con el repo de la ruta.
@@ -270,11 +274,11 @@ bash scripts/ci.sh
 ## Versionado
 
 - `catalog_version` sigue el tren de release de este repositorio de rutas.
-- El `catalog_version` del índice de categoría sigue el tren de ese repo.
+- El `catalog_version` del índice de capa sigue el tren del repo de capa.
 - La `version` de la capa es el semver del paquete.
 - `min_xfetch_version` es la versión mínima compatible del core.
 - `sdk_version` es la versión de `xfetch-layer-api`.
-- No cambies `schema_version` sin un cambio deliberado del contrato del core.
+- No cambies `schema_version` sin un cambio deliberado de contrato.
 
 ## Pruebas locales
 
@@ -282,10 +286,10 @@ Usa un catálogo local:
 
 ```bash
 XFETCH_LAYER_INDEX=./index.json xfetch layer search git
-XFETCH_LAYER_INDEX=./index.json xfetch layer install git-context
+XFETCH_LAYER_INDEX=./index.json xfetch layer install dev
 ```
 
-Usa un índice de categoría local mientras desarrollas:
+Usa un índice de capa local mientras desarrollas:
 
 ```json
 {
@@ -312,8 +316,8 @@ El core trata las fuentes que no son URL como rutas locales para pruebas.
 | `xfetch-cli/api` | Protocolo de capas, WIT y SDK |
 | `xfetch-layers/docs` | Documentación de usuario y autor |
 | `xfetch-layers/catalog` | Este catálogo de enrutamiento |
-| `xfetch-layers/dev` | Primera categoría, capas dev |
-| `xfetch-layers/<category>` | Categorías adicionales |
+| `xfetch-layers/dev` | Primer repo de capa: bundle `dev` |
+| `xfetch-layers/Security` | Repo de capa de seguridad |
 | `xfetch-layers/.github` | Perfil de org y ficheros de comunidad |
 
 ## Trabajo futuro

@@ -5,19 +5,19 @@
 This repository is the central discovery and routing point for xfetch layers.
 It answers one question:
 
-> Given a layer name, which category repository should `xfetch layer install`
+> Given a layer name, which layer repository should `xfetch layer install`
 > search?
 
-It does not contain layer implementations, layer manifests or release
-artifacts. Those live in the category repositories.
+It does not contain layer implementations or manifests. Those live in the layer
+repositories.
 
 ```text
 github.com/xfetch-layers/
 ├── catalog/        this repository: ordered routes
 ├── docs/           user and author documentation
-├── dev/            category repository: layers + own index.json
-├── cybersec/       category repository: layers + own index.json
-├── sysops/         category repository: layers + own index.json
+├── dev/            layer repository: the `dev` bundle + index.json
+├── Security/       layer repository: the security bundle + index.json
+├── sysops/         future layer repository
 └── .github/        org profile and community files
 ```
 
@@ -25,13 +25,16 @@ github.com/xfetch-layers/
 
 | Level | Repository | Responsibility |
 | --- | --- | --- |
-| Routing | `xfetch-layers/catalog` | Ordered category routes; `dev` first |
-| Category catalog | `xfetch-layers/dev`, `xfetch-layers/cybersec`, ... | List of layers in that category |
-| Layer source | `xfetch-layers/<category>/layers/<name>` | `Cargo.toml` or `xfetch-layer.json`, tests, README |
+| Routing | `xfetch-layers/catalog` | Ordered routes; `dev` first |
+| Layer catalog | `xfetch-layers/dev`, `xfetch-layers/Security`, ... | One entry for the layer in that repository |
+| Layer source | the layer repository root or `layers/<name>` | Manifest, Cargo crate, features, tests, README |
 
-The core reads the routing catalog, then the category index, then installs the
-matching layer source. Each layer owns its own manifest and its own
-`xfetch <layer> --help`.
+A layer repository is normally **one layer**: one installable bundle with
+several features. `dev` is one layer with `git`, `project`, `tools` and
+`review` features. It is not a catalog of independent developer layers.
+
+The core reads the routing catalog, then the layer index, then installs the
+layer source. Each layer owns its manifest and its `xfetch <layer> --help`.
 
 ## Central routing catalog
 
@@ -46,9 +49,16 @@ matching layer source. Each layer owns its own manifest and its own
     {
       "category": "dev",
       "priority": 0,
-      "description": "Developer workflow layers",
+      "description": "Developer workflow toolkit",
       "repo": "https://github.com/xfetch-layers/dev.git",
       "index": "https://raw.githubusercontent.com/xfetch-layers/dev/main/index.json"
+    },
+    {
+      "category": "security",
+      "priority": 10,
+      "description": "Security, audit and verification layers",
+      "repo": "https://github.com/xfetch-layers/Security.git",
+      "index": "https://raw.githubusercontent.com/xfetch-layers/Security/main/index.json"
     }
   ],
   "entries": []
@@ -62,37 +72,36 @@ matching layer source. Each layer owns its own manifest and its own
 | `schema_version` | Yes | Must be `1` |
 | `catalog_version` | Yes | Release train of this catalog |
 | `default_category` | Yes | Usually `dev`; must match the first route |
-| `routes` | Yes | Ordered category routes |
+| `routes` | Yes | Ordered routes |
 | `entries` | No | Reserved for explicit overrides; normally empty |
 
 ### Route fields
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `category` | Yes | Stable category name, lowercase kebab-case |
+| `category` | Yes | Route name, normally the layer name and repository name |
 | `priority` | No | Lower values are searched first; array order is authoritative |
-| `description` | No | Human-readable category description |
+| `description` | No | Human-readable route description |
 | `repo` | Yes | Git repository used for installation |
-| `index` | Yes | Raw `index.json` URL for that category |
+| `index` | Yes | Raw `index.json` URL for that layer repository |
 
 ### Rules
 
 - `dev` must be the first route.
-- Category names must be unique.
+- Route names must be unique.
 - Priorities must be non-decreasing in array order when present.
 - Every route must have `repo` and `index`.
-- `entries` is normally empty; routing is dynamic through category indexes.
+- `entries` is normally empty; routing is dynamic through layer indexes.
 
 ### Why `dev` is first
 
-`dev` is the default and first route. When a layer name exists in more than one
-category (which should not happen), the first route wins. More importantly,
-when the catalog has no explicit entry, the core falls back to the `dev`
-repository.
+`dev` is the default and first route. It is also the fallback repository when
+no route matches.
 
-## Category index
+## Layer index
 
-Each category repository publishes `index.json` at its root.
+Each layer repository publishes `index.json` at its root. It normally has one
+entry.
 
 ```json
 {
@@ -100,13 +109,13 @@ Each category repository publishes `index.json` at its root.
   "catalog_version": "0.1.0",
   "entries": [
     {
-      "name": "git-context",
-      "description": "Inject git repository context into xfetch",
+      "name": "dev",
+      "description": "Developer workflow toolkit for xfetch",
       "version": "0.1.0",
       "kind": "layer",
       "runtime": "native",
-      "path": "layers/git-context",
-      "install": "git-context",
+      "path": ".",
+      "install": "dev",
       "sdk_version": "0.3.3",
       "min_xfetch_version": "1.0.5"
     }
@@ -114,8 +123,8 @@ Each category repository publishes `index.json` at its root.
 }
 ```
 
-The category index may omit `repo`; the core fills it from the route. If `repo`
-is present, it must match the route repository. `category` may also be omitted;
+The layer index may omit `repo`; the core fills it from the route. If `repo` is
+present, it must match the route repository. `category` may also be omitted;
 the core fills it from the route.
 
 ### Entry fields
@@ -127,40 +136,37 @@ the core fills it from the route.
 | `version` | Yes | Layer package version |
 | `kind` | Yes | Must be `"layer"` |
 | `runtime` | Yes | `native` or `wasm` |
-| `path` | Yes | Source directory inside the category repository |
+| `path` | Yes | Source directory inside the repository; `.` for the root |
 | `install` | Yes | Install name, usually equal to `name` |
 | `repo` | No | Repository override; must match the route |
 | `ref` | No | Tag, branch or commit |
 | `sdk_version` | No | `xfetch-layer-api` version used |
 | `min_xfetch_version` | No | Minimum core version |
-| `category` | No | Category override; must match the route |
+| `category` | No | Route override; must match the route |
 
 ## Layer source
 
-Each layer keeps its own implementation and manifest.
-
-Native:
+One layer per repository is the default model.
 
 ```text
-dev/layers/git-context/
+dev/
 ├── Cargo.toml
-├── README.md
-└── src/main.rs
-```
-
-Wasm:
-
-```text
-dev/layers/git-context/
-├── Cargo.toml
-├── README.md
-├── src/main.rs
 ├── xfetch-layer.json
-└── dist/xfetch-layer-git-context.wasm
+├── index.json
+├── README.md
+├── docs/
+└── src/
+    ├── main.rs
+    └── features/
+        ├── git.rs
+        ├── project.rs
+        ├── tools.rs
+        └── review.rs
 ```
 
-The manifest is the source of truth for capabilities and limits. The catalog
-only advertises the layer.
+The root is the layer source when `xfetch-layer.json` declares the requested
+name. A repository may also keep multiple sources under `layers/<name>`; the
+core checks the root and those layouts.
 
 ## Install resolution
 
@@ -183,14 +189,14 @@ only advertises the layer.
 
 `--all`, `search`, `available` and `update` aggregate entries from every route
 in order. A route whose index cannot be fetched is reported and skipped so one
-unavailable category does not hide the rest.
+unavailable repository does not hide the rest.
 
 ## Fallbacks and errors
 
 | Situation | Behavior |
 | --- | --- |
 | Central catalog unavailable | Install falls back to the default repo with a warning |
-| One category index unavailable | That route is skipped with a warning |
+| One layer index unavailable | That route is skipped with a warning |
 | Name found in a route | Install from that route |
 | Name not found in any route | Try the default `dev` repository |
 | Duplicate names across routes | Validation error in this catalog |
@@ -199,48 +205,46 @@ unavailable category does not hide the rest.
 ## Naming rules
 
 - Layer command names are global.
-- Lowercase kebab-case: `git-context`, `sec-audit`, `ops-disk`.
+- Lowercase kebab-case: `dev`, `security`, `sysops`.
 - The installed name is `xfetch-layer-<name>`.
 - Avoid built-in xfetch commands:
   `plugin`, `extension`, `command`, `layer`, `run`, `theme`, `logo`, `effects`,
   `addon`, `wasm`, `update`, `doctor`, `modules`, `config`, `completions`,
   `man`, `schema`, `paths`, `env`, `build-info`, `self-uninstall`.
-- Prefer category prefixes when collisions are possible:
-  `dev-git`, `sec-scan`, `ops-disk`.
-- A name must be unique across all categories.
+- A name must be unique across all routes.
 
-## Adding a category
+## Adding a layer repository
 
-1. Create `github.com/xfetch-layers/<category>`.
-2. Add a category `index.json`.
-3. Add the route to this repository:
+1. Create `github.com/xfetch-layers/<name>`.
+2. Add `xfetch-layer.json` at the root.
+3. Add a layer `index.json` with one entry, `path: "."`.
+4. Add the route to this repository:
 
 ```json
 {
-  "category": "cybersec",
-  "priority": 10,
-  "description": "Security and audit layers",
-  "repo": "https://github.com/xfetch-layers/cybersec.git",
-  "index": "https://raw.githubusercontent.com/xfetch-layers/cybersec/main/index.json"
+  "category": "sysops",
+  "priority": 20,
+  "description": "Operations toolkit",
+  "repo": "https://github.com/xfetch-layers/sysops.git",
+  "index": "https://raw.githubusercontent.com/xfetch-layers/sysops/main/index.json"
 }
 ```
 
-4. Keep `dev` at index 0.
-5. Run:
+5. Keep `dev` at index 0.
+6. Run:
 
 ```bash
 python3 scripts/validate.py
 ```
 
-## Adding a layer
+## Adding a feature to a layer
 
-1. Add `layers/<name>` to the category repository.
-2. Build the native binary or wasm artifact.
-3. Add the entry to the category `index.json`.
-4. Run the category validator.
-5. Run this repository validator to ensure no name collisions.
+1. Add the feature module under `src/features/`.
+2. Register it in the layer dispatcher and help.
+3. Add tests and documentation.
+4. Release the same layer with a new version.
 
-No central entry is required when routing is dynamic.
+Do not add a new central route or layer entry for a feature.
 
 ## Validation
 
@@ -250,7 +254,7 @@ No central entry is required when routing is dynamic.
 - `catalog_version` is present;
 - `routes` is a non-empty array;
 - `dev` is the first route;
-- category names are unique;
+- route names are unique;
 - every route has `repo` and `index`;
 - priorities are non-decreasing;
 - `default_category` matches the first route;
@@ -270,7 +274,7 @@ bash scripts/ci.sh
 ## Versioning
 
 - `catalog_version` tracks this routing repository's release train.
-- Category index `catalog_version` tracks that category repository.
+- Layer index `catalog_version` tracks that layer repository.
 - Layer `version` is the layer package semver.
 - `min_xfetch_version` is the minimum compatible core.
 - `sdk_version` is the `xfetch-layer-api` version.
@@ -282,10 +286,10 @@ Use a local catalog file:
 
 ```bash
 XFETCH_LAYER_INDEX=./index.json xfetch layer search git
-XFETCH_LAYER_INDEX=./index.json xfetch layer install git-context
+XFETCH_LAYER_INDEX=./index.json xfetch layer install dev
 ```
 
-Use a local category index while developing:
+Use a local layer index while developing:
 
 ```json
 {
@@ -312,8 +316,8 @@ The core treats non-URL sources as local paths for testing.
 | `xfetch-cli/api` | Layer protocol, WIT and SDK |
 | `xfetch-layers/docs` | User and author documentation |
 | `xfetch-layers/catalog` | This routing catalog |
-| `xfetch-layers/dev` | First category, dev layers |
-| `xfetch-layers/<category>` | Additional categories |
+| `xfetch-layers/dev` | First layer repository: `dev` bundle |
+| `xfetch-layers/Security` | Security layer repository |
 | `xfetch-layers/.github` | Org profile and community files |
 
 ## Future work
