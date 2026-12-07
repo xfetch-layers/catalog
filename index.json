@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "catalog_version": "0.1.0",
+  "default_category": "dev",
+  "routes": [
+    {
+      "category": "dev",
+      "priority": 0,
+      "description": "Developer workflow layers",
+      "repo": "https://github.com/xfetch-layers/dev.git",
+      "index": "https://raw.githubusercontent.com/xfetch-layers/dev/main/index.json"
+    }
+  ],
+  "entries": []
+}
