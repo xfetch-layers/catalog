@@ -26,7 +26,7 @@ github.com/xfetch-layers/
 | Level | Repository | Responsibility |
 | --- | --- | --- |
 | Routing | `xfetch-layers/catalog` | Ordered routes; `dev` first |
-| Layer catalog | `xfetch-layers/dev`, `xfetch-layers/Security`, ... | One entry for the layer in that repository |
+| Layer catalog | `xfetch-layers/dev`, `xfetch-layers/security`, ... | One entry for the layer in that repository |
 | Layer source | the layer repository root or `layers/<name>` | Manifest, Cargo crate, features, tests, README |
 
 A layer repository is normally **one layer**: one installable bundle with
@@ -57,8 +57,8 @@ layer source. Each layer owns its manifest and its `xfetch <layer> --help`.
       "category": "security",
       "priority": 10,
       "description": "Security, audit and verification layers",
-      "repo": "https://github.com/xfetch-layers/Security.git",
-      "index": "https://raw.githubusercontent.com/xfetch-layers/Security/main/index.json"
+      "repo": "https://github.com/xfetch-layers/security.git",
+      "index": "https://raw.githubusercontent.com/xfetch-layers/security/main/index.json"
     }
   ],
   "entries": []
@@ -317,7 +317,7 @@ The core treats non-URL sources as local paths for testing.
 | `xfetch-layers/docs` | User and author documentation |
 | `xfetch-layers/catalog` | This routing catalog |
 | `xfetch-layers/dev` | First layer repository: `dev` bundle |
-| `xfetch-layers/Security` | Security layer repository |
+| `xfetch-layers/security` | Security layer repository |
 | `xfetch-layers/.github` | Org profile and community files |
 
 ## Future work

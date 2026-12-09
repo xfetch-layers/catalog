@@ -26,7 +26,7 @@ github.com/xfetch-layers/
 | Nivel | Repositorio | Responsabilidad |
 | --- | --- | --- |
 | Enrutamiento | `xfetch-layers/catalog` | Rutas ordenadas; `dev` primero |
-| Catálogo de capa | `xfetch-layers/dev`, `xfetch-layers/Security`, ... | Una entrada para la capa del repo |
+| Catálogo de capa | `xfetch-layers/dev`, `xfetch-layers/security`, ... | Una entrada para la capa del repo |
 | Source de capa | raíz del repo o `layers/<name>` | Manifiesto, crate, features, tests, README |
 
 Un repositorio de capa es normalmente **una capa**: un bundle instalable con
@@ -58,8 +58,8 @@ instala el source. Cada capa es dueña de su manifiesto y de su
       "category": "security",
       "priority": 10,
       "description": "Security, audit and verification layers",
-      "repo": "https://github.com/xfetch-layers/Security.git",
-      "index": "https://raw.githubusercontent.com/xfetch-layers/Security/main/index.json"
+      "repo": "https://github.com/xfetch-layers/security.git",
+      "index": "https://raw.githubusercontent.com/xfetch-layers/security/main/index.json"
     }
   ],
   "entries": []
@@ -317,7 +317,7 @@ El core trata las fuentes que no son URL como rutas locales para pruebas.
 | `xfetch-layers/docs` | Documentación de usuario y autor |
 | `xfetch-layers/catalog` | Este catálogo de enrutamiento |
 | `xfetch-layers/dev` | Primer repo de capa: bundle `dev` |
-| `xfetch-layers/Security` | Repo de capa de seguridad |
+| `xfetch-layers/security` | Repo de capa de seguridad |
 | `xfetch-layers/.github` | Perfil de org y ficheros de comunidad |
 
 ## Trabajo futuro
