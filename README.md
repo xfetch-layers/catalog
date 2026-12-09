@@ -25,8 +25,8 @@ The first route is always `dev`; `security` follows:
   {
     "category": "security",
     "priority": 10,
-    "repo": "https://github.com/xfetch-layers/Security.git",
-    "index": "https://raw.githubusercontent.com/xfetch-layers/Security/main/index.json"
+    "repo": "https://github.com/xfetch-layers/security.git",
+    "index": "https://raw.githubusercontent.com/xfetch-layers/security/main/index.json"
   }
 ]
 ```
