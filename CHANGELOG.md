@@ -5,7 +5,7 @@
 ### Added
 
 - Initial central routing catalog for xfetch layers.
-- Ordered routes with `dev` first and `security` second.
+- Ordered routes with `dev` first, then `security` and `git`.
 - Bilingual discovery-structure documentation.
 - Catalog validator for route order, required fields, names and built-in
   collisions.
@@ -17,3 +17,4 @@
   Each layer repository publishes its own `index.json`.
 - Route names identify layer repositories; `dev` is the first route and the
   fallback repository.
+- Catalog release train bumped to `0.2.0` after adding the `git` route.

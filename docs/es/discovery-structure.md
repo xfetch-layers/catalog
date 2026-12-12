@@ -15,9 +15,10 @@ capa.
 github.com/xfetch-layers/
 ├── catalog/        este repositorio: rutas ordenadas
 ├── docs/           documentación de usuario y autor
-├── dev/            repo de capa: bundle `dev` + index.json
-├── Security/       repo de capa: bundle de seguridad + index.json
-├── sysops/         futuro repo de capa
+├── dev/              repo de capa: bundle `dev` + index.json
+├── Security/         repo de capa: bundle de seguridad + index.json
+├── git/              repo de capa: bundle git + index.json
+├── sysops/           futuro repo de capa
 └── .github/        perfil de org y ficheros de comunidad
 ```
 
@@ -26,12 +27,13 @@ github.com/xfetch-layers/
 | Nivel | Repositorio | Responsabilidad |
 | --- | --- | --- |
 | Enrutamiento | `xfetch-layers/catalog` | Rutas ordenadas; `dev` primero |
-| Catálogo de capa | `xfetch-layers/dev`, `xfetch-layers/security`, ... | Una entrada para la capa del repo |
+| Catálogo de capa | `xfetch-layers/dev`, `xfetch-layers/security`, `xfetch-layers/git`, ... | Una entrada para la capa del repo |
 | Source de capa | raíz del repo o `layers/<name>` | Manifiesto, crate, features, tests, README |
 
 Un repositorio de capa es normalmente **una capa**: un bundle instalable con
-varias features. `dev` es una capa con features `git`, `project`, `tools` y
-`review`. No es un catálogo de capas independientes de desarrollo.
+varias features. `dev` es una capa con features `project`, `release`, `review`
+y `tools`. No es un catálogo de capas independientes de desarrollo. La
+inspección de Git vive en su propia capa `git`.
 
 El core lee el catálogo de enrutamiento, después el índice de la capa y después
 instala el source. Cada capa es dueña de su manifiesto y de su
@@ -44,7 +46,7 @@ instala el source. Cada capa es dueña de su manifiesto y de su
 ```json
 {
   "schema_version": 1,
-  "catalog_version": "0.1.0",
+  "catalog_version": "0.2.0",
   "default_category": "dev",
   "routes": [
     {
@@ -60,6 +62,13 @@ instala el source. Cada capa es dueña de su manifiesto y de su
       "description": "Security, audit and verification layers",
       "repo": "https://github.com/xfetch-layers/security.git",
       "index": "https://raw.githubusercontent.com/xfetch-layers/security/main/index.json"
+    },
+    {
+      "category": "git",
+      "priority": 20,
+      "description": "Git repository inspection layer",
+      "repo": "https://github.com/xfetch-layers/git.git",
+      "index": "https://raw.githubusercontent.com/xfetch-layers/git/main/index.json"
     }
   ],
   "entries": []
@@ -205,7 +214,7 @@ orden. Una ruta cuyo índice no se pueda descargar se reporta y se omite.
 ## Reglas de nombres
 
 - Los nombres de comando son globales.
-- Kebab-case en minúsculas: `dev`, `security`, `sysops`.
+- Kebab-case en minúsculas: `dev`, `security`, `git`, `sysops`.
 - El nombre instalado es `xfetch-layer-<name>`.
 - Evita comandos built-in de xfetch:
   `plugin`, `extension`, `command`, `layer`, `run`, `theme`, `logo`, `effects`,
@@ -223,7 +232,7 @@ orden. Una ruta cuyo índice no se pueda descargar se reporta y se omite.
 ```json
 {
   "category": "sysops",
-  "priority": 20,
+  "priority": 30,
   "description": "Operations toolkit",
   "repo": "https://github.com/xfetch-layers/sysops.git",
   "index": "https://raw.githubusercontent.com/xfetch-layers/sysops/main/index.json"
