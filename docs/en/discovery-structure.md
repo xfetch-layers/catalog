@@ -17,6 +17,7 @@ github.com/xfetch-layers/
 ├── docs/           user and author documentation
 ├── dev/            layer repository: the `dev` bundle + index.json
 ├── Security/       layer repository: the security bundle + index.json
+├── git/            layer repository: the git bundle + index.json
 ├── sysops/         future layer repository
 └── .github/        org profile and community files
 ```
@@ -26,12 +27,13 @@ github.com/xfetch-layers/
 | Level | Repository | Responsibility |
 | --- | --- | --- |
 | Routing | `xfetch-layers/catalog` | Ordered routes; `dev` first |
-| Layer catalog | `xfetch-layers/dev`, `xfetch-layers/security`, ... | One entry for the layer in that repository |
+| Layer catalog | `xfetch-layers/dev`, `xfetch-layers/security`, `xfetch-layers/git`, ... | One entry for the layer in that repository |
 | Layer source | the layer repository root or `layers/<name>` | Manifest, Cargo crate, features, tests, README |
 
 A layer repository is normally **one layer**: one installable bundle with
-several features. `dev` is one layer with `git`, `project`, `tools` and
-`review` features. It is not a catalog of independent developer layers.
+several features. `dev` is one layer with `project`, `release`, `review` and
+`tools` features. It is not a catalog of independent developer layers. Git
+inspection lives in its own `git` layer.
 
 The core reads the routing catalog, then the layer index, then installs the
 layer source. Each layer owns its manifest and its `xfetch <layer> --help`.
@@ -43,7 +45,7 @@ layer source. Each layer owns its manifest and its `xfetch <layer> --help`.
 ```json
 {
   "schema_version": 1,
-  "catalog_version": "0.1.0",
+  "catalog_version": "0.2.0",
   "default_category": "dev",
   "routes": [
     {
@@ -59,6 +61,13 @@ layer source. Each layer owns its manifest and its `xfetch <layer> --help`.
       "description": "Security, audit and verification layers",
       "repo": "https://github.com/xfetch-layers/security.git",
       "index": "https://raw.githubusercontent.com/xfetch-layers/security/main/index.json"
+    },
+    {
+      "category": "git",
+      "priority": 20,
+      "description": "Git repository inspection layer",
+      "repo": "https://github.com/xfetch-layers/git.git",
+      "index": "https://raw.githubusercontent.com/xfetch-layers/git/main/index.json"
     }
   ],
   "entries": []
@@ -205,7 +214,7 @@ unavailable repository does not hide the rest.
 ## Naming rules
 
 - Layer command names are global.
-- Lowercase kebab-case: `dev`, `security`, `sysops`.
+- Lowercase kebab-case: `dev`, `security`, `git`, `sysops`.
 - The installed name is `xfetch-layer-<name>`.
 - Avoid built-in xfetch commands:
   `plugin`, `extension`, `command`, `layer`, `run`, `theme`, `logo`, `effects`,
@@ -223,7 +232,7 @@ unavailable repository does not hide the rest.
 ```json
 {
   "category": "sysops",
-  "priority": 20,
+  "priority": 30,
   "description": "Operations toolkit",
   "repo": "https://github.com/xfetch-layers/sysops.git",
   "index": "https://raw.githubusercontent.com/xfetch-layers/sysops/main/index.json"
