@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "0.1.0",
+  "catalog_version": "0.2.0",
   "default_category": "dev",
   "routes": [
     {
@@ -16,6 +16,13 @@
       "description": "Security, audit and verification layers",
       "repo": "https://github.com/xfetch-layers/security.git",
       "index": "https://raw.githubusercontent.com/xfetch-layers/security/main/index.json"
+    },
+    {
+      "category": "git",
+      "priority": 20,
+      "description": "Git repository inspection layer",
+      "repo": "https://github.com/xfetch-layers/git.git",
+      "index": "https://raw.githubusercontent.com/xfetch-layers/git/main/index.json"
     }
   ],
   "entries": []

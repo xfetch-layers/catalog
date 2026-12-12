@@ -12,7 +12,7 @@ manifest and its own `index.json`.
 
 ## Current routing
 
-The first route is always `dev`; `security` follows:
+The first route is always `dev`; `security` and `git` follow:
 
 ```json
 [
@@ -27,6 +27,12 @@ The first route is always `dev`; `security` follows:
     "priority": 10,
     "repo": "https://github.com/xfetch-layers/security.git",
     "index": "https://raw.githubusercontent.com/xfetch-layers/security/main/index.json"
+  },
+  {
+    "category": "git",
+    "priority": 20,
+    "repo": "https://github.com/xfetch-layers/git.git",
+    "index": "https://raw.githubusercontent.com/xfetch-layers/git/main/index.json"
   }
 ]
 ```
@@ -92,7 +98,7 @@ rutas ordenada que indica a `xfetch layer install <nombre>` en qué repositorio
 de capa buscar. Cada repositorio de capa es dueño de un bundle instalable, su
 manifiesto y su propio `index.json`.
 
-La primera ruta es siempre `dev`; después sigue `security`. Para añadir un repo
+La primera ruta es siempre `dev`; después siguen `security` y `git`. Para añadir un repo
 de capa, crea su repo, publica su `index.json` y añade una ruta con la
 siguiente prioridad. Después ejecuta:
 
