@@ -46,7 +46,7 @@ layer source. Each layer owns its manifest and its `xfetch <layer> --help`.
 ```json
 {
   "schema_version": 1,
-  "catalog_version": "0.3.0",
+  "catalog_version": "0.2.0",
   "default_category": "dev",
   "routes": [
     {
@@ -109,6 +109,8 @@ layer source. Each layer owns its manifest and its `xfetch <layer> --help`.
 - Priorities must be non-decreasing in array order when present.
 - Every route must have `repo` and `index`.
 - `entries` is normally empty; routing is dynamic through layer indexes.
+- Adding a layer route does not change `catalog_version`; it only changes for
+  structural changes to this repository (schema, layout or routing mechanics).
 
 ### Why `dev` is first
 
@@ -290,7 +292,8 @@ bash scripts/ci.sh
 
 ## Versioning
 
-- `catalog_version` tracks this routing repository's release train.
+- `catalog_version` tracks structural changes to this routing repository
+  (schema, layout or routing mechanics); adding a layer route does not bump it.
 - Layer index `catalog_version` tracks that layer repository.
 - Layer `version` is the layer package semver.
 - `min_xfetch_version` is the minimum compatible core.

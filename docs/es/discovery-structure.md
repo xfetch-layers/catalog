@@ -47,7 +47,7 @@ instala el source. Cada capa es dueña de su manifiesto y de su
 ```json
 {
   "schema_version": 1,
-  "catalog_version": "0.3.0",
+  "catalog_version": "0.2.0",
   "default_category": "dev",
   "routes": [
     {
@@ -110,6 +110,9 @@ instala el source. Cada capa es dueña de su manifiesto y de su
 - Las prioridades deben ser no decrecientes en el orden del array si existen.
 - Toda ruta debe tener `repo` e `index`.
 - `entries` normalmente está vacío; el enrutamiento es dinámico.
+- Añadir una ruta de capa no cambia `catalog_version`; solo cambia ante
+  cambios estructurales de este repositorio (esquema, layout o mecánica de
+  enrutamiento).
 
 ### Por qué `dev` va primero
 
@@ -290,7 +293,9 @@ bash scripts/ci.sh
 
 ## Versionado
 
-- `catalog_version` sigue el tren de release de este repositorio de rutas.
+- `catalog_version` sigue los cambios estructurales de este repositorio de
+  rutas (esquema, layout o mecánica de enrutamiento); añadir una ruta de capa
+  no lo incrementa.
 - El `catalog_version` del índice de capa sigue el tren del repo de capa.
 - La `version` de la capa es el semver del paquete.
 - `min_xfetch_version` es la versión mínima compatible del core.

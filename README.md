@@ -45,6 +45,8 @@ The first route is always `dev`; `security`, `git` and `net` follow:
 
 `dev` is intentionally first. New layer repositories are appended with a higher
 `priority` value and a stable name such as `sysops` or `cloud`.
+`catalog_version` only changes for structural changes to this repository
+(schema, layout or routing mechanics); adding a layer route does not bump it.
 
 ## Install flow
 
@@ -106,7 +108,9 @@ manifiesto y su propio `index.json`.
 
 La primera ruta es siempre `dev`; después siguen `security`, `git` y `net`. Para añadir un repo
 de capa, crea su repo, publica su `index.json` y añade una ruta con la
-siguiente prioridad. Después ejecuta:
+siguiente prioridad. `catalog_version` solo cambia ante cambios estructurales
+de este repositorio (esquema, layout o mecánica de enrutamiento); añadir una
+ruta de capa no lo incrementa. Después ejecuta:
 
 ```bash
 python3 scripts/validate.py
