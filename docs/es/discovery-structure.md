@@ -18,6 +18,7 @@ github.com/xfetch-layers/
 ├── dev/              repo de capa: bundle `dev` + index.json
 ├── Security/         repo de capa: bundle de seguridad + index.json
 ├── git/              repo de capa: bundle git + index.json
+├── net/              repo de capa: bundle net + index.json
 ├── sysops/           futuro repo de capa
 └── .github/        perfil de org y ficheros de comunidad
 ```
@@ -27,7 +28,7 @@ github.com/xfetch-layers/
 | Nivel | Repositorio | Responsabilidad |
 | --- | --- | --- |
 | Enrutamiento | `xfetch-layers/catalog` | Rutas ordenadas; `dev` primero |
-| Catálogo de capa | `xfetch-layers/dev`, `xfetch-layers/security`, `xfetch-layers/git`, ... | Una entrada para la capa del repo |
+| Catálogo de capa | `xfetch-layers/dev`, `xfetch-layers/security`, `xfetch-layers/git`, `xfetch-layers/net`, ... | Una entrada para la capa del repo |
 | Source de capa | raíz del repo o `layers/<name>` | Manifiesto, crate, features, tests, README |
 
 Un repositorio de capa es normalmente **una capa**: un bundle instalable con
@@ -69,6 +70,13 @@ instala el source. Cada capa es dueña de su manifiesto y de su
       "description": "Git repository inspection layer",
       "repo": "https://github.com/xfetch-layers/git.git",
       "index": "https://raw.githubusercontent.com/xfetch-layers/git/main/index.json"
+    },
+    {
+      "category": "net",
+      "priority": 30,
+      "description": "Local network monitoring toolkit",
+      "repo": "https://github.com/xfetch-layers/net.git",
+      "index": "https://raw.githubusercontent.com/xfetch-layers/net/main/index.json"
     }
   ],
   "entries": []
@@ -102,6 +110,9 @@ instala el source. Cada capa es dueña de su manifiesto y de su
 - Las prioridades deben ser no decrecientes en el orden del array si existen.
 - Toda ruta debe tener `repo` e `index`.
 - `entries` normalmente está vacío; el enrutamiento es dinámico.
+- Añadir una ruta de capa no cambia `catalog_version`; solo cambia ante
+  cambios estructurales de este repositorio (esquema, layout o mecánica de
+  enrutamiento).
 
 ### Por qué `dev` va primero
 
@@ -214,7 +225,7 @@ orden. Una ruta cuyo índice no se pueda descargar se reporta y se omite.
 ## Reglas de nombres
 
 - Los nombres de comando son globales.
-- Kebab-case en minúsculas: `dev`, `security`, `git`, `sysops`.
+- Kebab-case en minúsculas: `dev`, `security`, `git`, `net`, `sysops`.
 - El nombre instalado es `xfetch-layer-<name>`.
 - Evita comandos built-in de xfetch:
   `plugin`, `extension`, `command`, `layer`, `run`, `theme`, `logo`, `effects`,
@@ -232,7 +243,7 @@ orden. Una ruta cuyo índice no se pueda descargar se reporta y se omite.
 ```json
 {
   "category": "sysops",
-  "priority": 30,
+  "priority": 40,
   "description": "Operations toolkit",
   "repo": "https://github.com/xfetch-layers/sysops.git",
   "index": "https://raw.githubusercontent.com/xfetch-layers/sysops/main/index.json"
@@ -282,7 +293,9 @@ bash scripts/ci.sh
 
 ## Versionado
 
-- `catalog_version` sigue el tren de release de este repositorio de rutas.
+- `catalog_version` sigue los cambios estructurales de este repositorio de
+  rutas (esquema, layout o mecánica de enrutamiento); añadir una ruta de capa
+  no lo incrementa.
 - El `catalog_version` del índice de capa sigue el tren del repo de capa.
 - La `version` de la capa es el semver del paquete.
 - `min_xfetch_version` es la versión mínima compatible del core.
@@ -327,6 +340,8 @@ El core trata las fuentes que no son URL como rutas locales para pruebas.
 | `xfetch-layers/catalog` | Este catálogo de enrutamiento |
 | `xfetch-layers/dev` | Primer repo de capa: bundle `dev` |
 | `xfetch-layers/security` | Repo de capa de seguridad |
+| `xfetch-layers/git` | Repo de capa de inspección de Git |
+| `xfetch-layers/net` | Repo de capa de monitorización de red local |
 | `xfetch-layers/.github` | Perfil de org y ficheros de comunidad |
 
 ## Trabajo futuro

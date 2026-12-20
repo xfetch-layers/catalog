@@ -18,6 +18,7 @@ github.com/xfetch-layers/
 ├── dev/            layer repository: the `dev` bundle + index.json
 ├── Security/       layer repository: the security bundle + index.json
 ├── git/            layer repository: the git bundle + index.json
+├── net/            layer repository: the net bundle + index.json
 ├── sysops/         future layer repository
 └── .github/        org profile and community files
 ```
@@ -27,7 +28,7 @@ github.com/xfetch-layers/
 | Level | Repository | Responsibility |
 | --- | --- | --- |
 | Routing | `xfetch-layers/catalog` | Ordered routes; `dev` first |
-| Layer catalog | `xfetch-layers/dev`, `xfetch-layers/security`, `xfetch-layers/git`, ... | One entry for the layer in that repository |
+| Layer catalog | `xfetch-layers/dev`, `xfetch-layers/security`, `xfetch-layers/git`, `xfetch-layers/net`, ... | One entry for the layer in that repository |
 | Layer source | the layer repository root or `layers/<name>` | Manifest, Cargo crate, features, tests, README |
 
 A layer repository is normally **one layer**: one installable bundle with
@@ -68,6 +69,13 @@ layer source. Each layer owns its manifest and its `xfetch <layer> --help`.
       "description": "Git repository inspection layer",
       "repo": "https://github.com/xfetch-layers/git.git",
       "index": "https://raw.githubusercontent.com/xfetch-layers/git/main/index.json"
+    },
+    {
+      "category": "net",
+      "priority": 30,
+      "description": "Local network monitoring toolkit",
+      "repo": "https://github.com/xfetch-layers/net.git",
+      "index": "https://raw.githubusercontent.com/xfetch-layers/net/main/index.json"
     }
   ],
   "entries": []
@@ -101,6 +109,8 @@ layer source. Each layer owns its manifest and its `xfetch <layer> --help`.
 - Priorities must be non-decreasing in array order when present.
 - Every route must have `repo` and `index`.
 - `entries` is normally empty; routing is dynamic through layer indexes.
+- Adding a layer route does not change `catalog_version`; it only changes for
+  structural changes to this repository (schema, layout or routing mechanics).
 
 ### Why `dev` is first
 
@@ -214,7 +224,7 @@ unavailable repository does not hide the rest.
 ## Naming rules
 
 - Layer command names are global.
-- Lowercase kebab-case: `dev`, `security`, `git`, `sysops`.
+- Lowercase kebab-case: `dev`, `security`, `git`, `net`, `sysops`.
 - The installed name is `xfetch-layer-<name>`.
 - Avoid built-in xfetch commands:
   `plugin`, `extension`, `command`, `layer`, `run`, `theme`, `logo`, `effects`,
@@ -232,7 +242,7 @@ unavailable repository does not hide the rest.
 ```json
 {
   "category": "sysops",
-  "priority": 30,
+  "priority": 40,
   "description": "Operations toolkit",
   "repo": "https://github.com/xfetch-layers/sysops.git",
   "index": "https://raw.githubusercontent.com/xfetch-layers/sysops/main/index.json"
@@ -282,7 +292,8 @@ bash scripts/ci.sh
 
 ## Versioning
 
-- `catalog_version` tracks this routing repository's release train.
+- `catalog_version` tracks structural changes to this routing repository
+  (schema, layout or routing mechanics); adding a layer route does not bump it.
 - Layer index `catalog_version` tracks that layer repository.
 - Layer `version` is the layer package semver.
 - `min_xfetch_version` is the minimum compatible core.
@@ -327,6 +338,8 @@ The core treats non-URL sources as local paths for testing.
 | `xfetch-layers/catalog` | This routing catalog |
 | `xfetch-layers/dev` | First layer repository: `dev` bundle |
 | `xfetch-layers/security` | Security layer repository |
+| `xfetch-layers/git` | Git repository inspection layer repository |
+| `xfetch-layers/net` | Local network monitoring layer repository |
 | `xfetch-layers/.github` | Org profile and community files |
 
 ## Future work
