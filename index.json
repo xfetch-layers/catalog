@@ -23,6 +23,13 @@
       "description": "Git repository inspection layer",
       "repo": "https://github.com/xfetch-layers/git.git",
       "index": "https://raw.githubusercontent.com/xfetch-layers/git/main/index.json"
+    },
+    {
+      "category": "net",
+      "priority": 30,
+      "description": "Local network monitoring toolkit",
+      "repo": "https://github.com/xfetch-layers/net.git",
+      "index": "https://raw.githubusercontent.com/xfetch-layers/net/main/index.json"
     }
   ],
   "entries": []
