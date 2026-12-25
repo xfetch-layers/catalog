@@ -19,6 +19,7 @@ github.com/xfetch-layers/
 ├── Security/       layer repository: the security bundle + index.json
 ├── git/            layer repository: the git bundle + index.json
 ├── net/            layer repository: the net bundle + index.json
+├── wasm/           layer repository: the wasm bundle + index.json
 ├── sysops/         future layer repository
 └── .github/        org profile and community files
 ```
@@ -28,7 +29,7 @@ github.com/xfetch-layers/
 | Level | Repository | Responsibility |
 | --- | --- | --- |
 | Routing | `xfetch-layers/catalog` | Ordered routes; `dev` first |
-| Layer catalog | `xfetch-layers/dev`, `xfetch-layers/security`, `xfetch-layers/git`, `xfetch-layers/net`, ... | One entry for the layer in that repository |
+| Layer catalog | `xfetch-layers/dev`, `xfetch-layers/security`, `xfetch-layers/git`, `xfetch-layers/net`, `xfetch-layers/wasm`, ... | One entry for the layer in that repository |
 | Layer source | the layer repository root or `layers/<name>` | Manifest, Cargo crate, features, tests, README |
 
 A layer repository is normally **one layer**: one installable bundle with
@@ -76,6 +77,13 @@ layer source. Each layer owns its manifest and its `xfetch <layer> --help`.
       "description": "Local network monitoring toolkit",
       "repo": "https://github.com/xfetch-layers/net.git",
       "index": "https://raw.githubusercontent.com/xfetch-layers/net/main/index.json"
+    },
+    {
+      "category": "wasm",
+      "priority": 40,
+      "description": "WebAssembly layer toolkit",
+      "repo": "https://github.com/xfetch-layers/wasm.git",
+      "index": "https://raw.githubusercontent.com/xfetch-layers/wasm/main/index.json"
     }
   ],
   "entries": []
@@ -228,7 +236,7 @@ unavailable repository does not hide the rest.
 - The installed name is `xfetch-layer-<name>`.
 - Avoid built-in xfetch commands:
   `plugin`, `extension`, `command`, `layer`, `run`, `theme`, `logo`, `effects`,
-  `addon`, `wasm`, `update`, `doctor`, `modules`, `config`, `completions`,
+  `addon`, `update`, `doctor`, `modules`, `config`, `completions`,
   `man`, `schema`, `paths`, `env`, `build-info`, `self-uninstall`.
 - A name must be unique across all routes.
 
@@ -340,6 +348,7 @@ The core treats non-URL sources as local paths for testing.
 | `xfetch-layers/security` | Security layer repository |
 | `xfetch-layers/git` | Git repository inspection layer repository |
 | `xfetch-layers/net` | Local network monitoring layer repository |
+| `xfetch-layers/wasm` | WebAssembly layer repository |
 | `xfetch-layers/.github` | Org profile and community files |
 
 ## Future work

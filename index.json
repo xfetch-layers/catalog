@@ -30,6 +30,13 @@
       "description": "Local network monitoring toolkit",
       "repo": "https://github.com/xfetch-layers/net.git",
       "index": "https://raw.githubusercontent.com/xfetch-layers/net/main/index.json"
+    },
+    {
+      "category": "wasm",
+      "priority": 40,
+      "description": "WebAssembly layer toolkit",
+      "repo": "https://github.com/xfetch-layers/wasm.git",
+      "index": "https://raw.githubusercontent.com/xfetch-layers/wasm/main/index.json"
     }
   ],
   "entries": []

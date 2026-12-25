@@ -19,6 +19,7 @@ github.com/xfetch-layers/
 ├── Security/         repo de capa: bundle de seguridad + index.json
 ├── git/              repo de capa: bundle git + index.json
 ├── net/              repo de capa: bundle net + index.json
+├── wasm/             repo de capa: bundle wasm + index.json
 ├── sysops/           futuro repo de capa
 └── .github/        perfil de org y ficheros de comunidad
 ```
@@ -28,7 +29,7 @@ github.com/xfetch-layers/
 | Nivel | Repositorio | Responsabilidad |
 | --- | --- | --- |
 | Enrutamiento | `xfetch-layers/catalog` | Rutas ordenadas; `dev` primero |
-| Catálogo de capa | `xfetch-layers/dev`, `xfetch-layers/security`, `xfetch-layers/git`, `xfetch-layers/net`, ... | Una entrada para la capa del repo |
+| Catálogo de capa | `xfetch-layers/dev`, `xfetch-layers/security`, `xfetch-layers/git`, `xfetch-layers/net`, `xfetch-layers/wasm`, ... | Una entrada para la capa del repo |
 | Source de capa | raíz del repo o `layers/<name>` | Manifiesto, crate, features, tests, README |
 
 Un repositorio de capa es normalmente **una capa**: un bundle instalable con
@@ -77,6 +78,13 @@ instala el source. Cada capa es dueña de su manifiesto y de su
       "description": "Local network monitoring toolkit",
       "repo": "https://github.com/xfetch-layers/net.git",
       "index": "https://raw.githubusercontent.com/xfetch-layers/net/main/index.json"
+    },
+    {
+      "category": "wasm",
+      "priority": 40,
+      "description": "WebAssembly layer toolkit",
+      "repo": "https://github.com/xfetch-layers/wasm.git",
+      "index": "https://raw.githubusercontent.com/xfetch-layers/wasm/main/index.json"
     }
   ],
   "entries": []
@@ -229,7 +237,7 @@ orden. Una ruta cuyo índice no se pueda descargar se reporta y se omite.
 - El nombre instalado es `xfetch-layer-<name>`.
 - Evita comandos built-in de xfetch:
   `plugin`, `extension`, `command`, `layer`, `run`, `theme`, `logo`, `effects`,
-  `addon`, `wasm`, `update`, `doctor`, `modules`, `config`, `completions`,
+  `addon`, `update`, `doctor`, `modules`, `config`, `completions`,
   `man`, `schema`, `paths`, `env`, `build-info`, `self-uninstall`.
 - Un nombre debe ser único en todas las rutas.
 
@@ -342,6 +350,7 @@ El core trata las fuentes que no son URL como rutas locales para pruebas.
 | `xfetch-layers/security` | Repo de capa de seguridad |
 | `xfetch-layers/git` | Repo de capa de inspección de Git |
 | `xfetch-layers/net` | Repo de capa de monitorización de red local |
+| `xfetch-layers/wasm` | Repo de capa WebAssembly |
 | `xfetch-layers/.github` | Perfil de org y ficheros de comunidad |
 
 ## Trabajo futuro

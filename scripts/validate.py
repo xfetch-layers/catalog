@@ -16,7 +16,7 @@ SEMVER_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$")
 
 BUILTINS = {
     "plugin", "extension", "command", "layer", "run", "theme", "logo",
-    "effects", "addon", "wasm", "update", "doctor", "modules", "config",
+    "effects", "addon", "update", "doctor", "modules", "config",
     "completions", "man", "schema", "paths", "env", "build-info",
     "self-uninstall",
 }
