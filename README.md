@@ -12,7 +12,7 @@ manifest and its own `index.json`.
 
 ## Current routing
 
-The first route is always `dev`; `security`, `git` and `net` follow:
+The first route is always `dev`; `security`, `git`, `net` and `wasm` follow:
 
 ```json
 [
@@ -39,6 +39,12 @@ The first route is always `dev`; `security`, `git` and `net` follow:
     "priority": 30,
     "repo": "https://github.com/xfetch-layers/net.git",
     "index": "https://raw.githubusercontent.com/xfetch-layers/net/main/index.json"
+  },
+  {
+    "category": "wasm",
+    "priority": 40,
+    "repo": "https://github.com/xfetch-layers/wasm.git",
+    "index": "https://raw.githubusercontent.com/xfetch-layers/wasm/main/index.json"
   }
 ]
 ```
@@ -106,7 +112,7 @@ rutas ordenada que indica a `xfetch layer install <nombre>` en qué repositorio
 de capa buscar. Cada repositorio de capa es dueño de un bundle instalable, su
 manifiesto y su propio `index.json`.
 
-La primera ruta es siempre `dev`; después siguen `security`, `git` y `net`. Para añadir un repo
+La primera ruta es siempre `dev`; después siguen `security`, `git`, `net` y `wasm`. Para añadir un repo
 de capa, crea su repo, publica su `index.json` y añade una ruta con la
 siguiente prioridad. `catalog_version` solo cambia ante cambios estructurales
 de este repositorio (esquema, layout o mecánica de enrutamiento); añadir una
