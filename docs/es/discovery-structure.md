@@ -19,7 +19,7 @@ github.com/xfetch-layers/
 ├── Security/         repo de capa: bundle de seguridad + index.json
 ├── git/              repo de capa: bundle git + index.json
 ├── net/              repo de capa: bundle net + index.json
-├── wasm/             repo de capa: bundle wasm + index.json
+├── wasm/             repo de capa: runtime de invitados wasm + index.json
 ├── sysops/           futuro repo de capa
 └── .github/        perfil de org y ficheros de comunidad
 ```
@@ -82,7 +82,7 @@ instala el source. Cada capa es dueña de su manifiesto y de su
     {
       "category": "wasm",
       "priority": 40,
-      "description": "WebAssembly layer toolkit",
+      "description": "WebAssembly guest runtime and tooling",
       "repo": "https://github.com/xfetch-layers/wasm.git",
       "index": "https://raw.githubusercontent.com/xfetch-layers/wasm/main/index.json"
     }
@@ -233,7 +233,7 @@ orden. Una ruta cuyo índice no se pueda descargar se reporta y se omite.
 ## Reglas de nombres
 
 - Los nombres de comando son globales.
-- Kebab-case en minúsculas: `dev`, `security`, `git`, `net`, `sysops`.
+- Kebab-case en minúsculas: `dev`, `security`, `git`, `net`, `wasm`, `sysops`.
 - El nombre instalado es `xfetch-layer-<name>`.
 - Evita comandos built-in de xfetch:
   `plugin`, `extension`, `command`, `layer`, `run`, `theme`, `logo`, `effects`,
@@ -251,7 +251,7 @@ orden. Una ruta cuyo índice no se pueda descargar se reporta y se omite.
 ```json
 {
   "category": "sysops",
-  "priority": 40,
+  "priority": 50,
   "description": "Operations toolkit",
   "repo": "https://github.com/xfetch-layers/sysops.git",
   "index": "https://raw.githubusercontent.com/xfetch-layers/sysops/main/index.json"
@@ -350,7 +350,7 @@ El core trata las fuentes que no son URL como rutas locales para pruebas.
 | `xfetch-layers/security` | Repo de capa de seguridad |
 | `xfetch-layers/git` | Repo de capa de inspección de Git |
 | `xfetch-layers/net` | Repo de capa de monitorización de red local |
-| `xfetch-layers/wasm` | Repo de capa WebAssembly |
+| `xfetch-layers/wasm` | Repo de capa del runtime de invitados WebAssembly y sus herramientas |
 | `xfetch-layers/.github` | Perfil de org y ficheros de comunidad |
 
 ## Trabajo futuro

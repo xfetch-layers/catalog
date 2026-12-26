@@ -19,7 +19,7 @@ github.com/xfetch-layers/
 ├── Security/       layer repository: the security bundle + index.json
 ├── git/            layer repository: the git bundle + index.json
 ├── net/            layer repository: the net bundle + index.json
-├── wasm/           layer repository: the wasm bundle + index.json
+├── wasm/           layer repository: the wasm guest runtime + index.json
 ├── sysops/         future layer repository
 └── .github/        org profile and community files
 ```
@@ -81,7 +81,7 @@ layer source. Each layer owns its manifest and its `xfetch <layer> --help`.
     {
       "category": "wasm",
       "priority": 40,
-      "description": "WebAssembly layer toolkit",
+      "description": "WebAssembly guest runtime and tooling",
       "repo": "https://github.com/xfetch-layers/wasm.git",
       "index": "https://raw.githubusercontent.com/xfetch-layers/wasm/main/index.json"
     }
@@ -232,7 +232,7 @@ unavailable repository does not hide the rest.
 ## Naming rules
 
 - Layer command names are global.
-- Lowercase kebab-case: `dev`, `security`, `git`, `net`, `sysops`.
+- Lowercase kebab-case: `dev`, `security`, `git`, `net`, `wasm`, `sysops`.
 - The installed name is `xfetch-layer-<name>`.
 - Avoid built-in xfetch commands:
   `plugin`, `extension`, `command`, `layer`, `run`, `theme`, `logo`, `effects`,
@@ -250,7 +250,7 @@ unavailable repository does not hide the rest.
 ```json
 {
   "category": "sysops",
-  "priority": 40,
+  "priority": 50,
   "description": "Operations toolkit",
   "repo": "https://github.com/xfetch-layers/sysops.git",
   "index": "https://raw.githubusercontent.com/xfetch-layers/sysops/main/index.json"
@@ -348,7 +348,7 @@ The core treats non-URL sources as local paths for testing.
 | `xfetch-layers/security` | Security layer repository |
 | `xfetch-layers/git` | Git repository inspection layer repository |
 | `xfetch-layers/net` | Local network monitoring layer repository |
-| `xfetch-layers/wasm` | WebAssembly layer repository |
+| `xfetch-layers/wasm` | WebAssembly guest runtime and tooling layer repository |
 | `xfetch-layers/.github` | Org profile and community files |
 
 ## Future work
