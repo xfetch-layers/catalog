@@ -34,7 +34,7 @@
     {
       "category": "wasm",
       "priority": 40,
-      "description": "WebAssembly layer toolkit",
+      "description": "WebAssembly guest runtime and tooling",
       "repo": "https://github.com/xfetch-layers/wasm.git",
       "index": "https://raw.githubusercontent.com/xfetch-layers/wasm/main/index.json"
     }

@@ -6,9 +6,13 @@
 
 - Initial central routing catalog for xfetch layers.
 - Ordered routes with `dev` first, then `security`, `git` and `net`.
+- Route for the `wasm` layer repository (`priority: 40`), so
+  `xfetch install wasm` / `xfetch layer install wasm` resolves the WebAssembly
+  guest runtime layer by name.
 - Bilingual discovery-structure documentation.
 - Catalog validator for route order, required fields, names and built-in
-  collisions.
+  collisions. `wasm` is no longer treated as a built-in command now that it
+  ships as an external layer.
 - Local CI script.
 
 ### Changed
